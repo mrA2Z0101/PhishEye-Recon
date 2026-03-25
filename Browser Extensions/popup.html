@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishEye Recon</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="brand-bar">
+      <img src="icons/128.png" alt="PhishEye Recon logo" class="brand-logo" />
+      <div class="brand-copy">
+        <div class="brand-title">PHISHEYE RECON</div>
+        <div class="brand-subtitle">Manual homograph inspector</div>
+      </div>
+      <button id="settingsBtn" class="icon-btn" type="button">⚙</button>
+    </div>
+
+    <div id="settingsPanel" class="panel hidden">
+      <div class="settings-title">Settings</div>
+
+      <label class="toggle-row">
+        <span>SOC Mode</span>
+        <input type="checkbox" id="socModeToggle" />
+      </label>
+
+      <label class="input-label" for="vtApiKey">VirusTotal API Key</label>
+      <input
+        id="vtApiKey"
+        type="password"
+        placeholder="Paste VirusTotal API key"
+        autocomplete="off"
+        spellcheck="false"
+      />
+
+      <label class="input-label" for="urlscanApiKey">urlscan API Key</label>
+      <input
+        id="urlscanApiKey"
+        type="password"
+        placeholder="Paste urlscan API key"
+        autocomplete="off"
+        spellcheck="false"
+      />
+
+      <label class="input-label" for="urlscanVisibility">urlscan Visibility</label>
+      <select id="urlscanVisibility">
+        <option value="unlisted">Unlisted</option>
+        <option value="private">Private</option>
+        <option value="public">Public</option>
+      </select>
+
+      <div class="button-row settings-row">
+        <button id="saveSettingsBtn" class="btn btn-primary" type="button">SAVE</button>
+        <button id="closeSettingsBtn" class="btn btn-secondary" type="button">CLOSE</button>
+      </div>
+
+      <div class="settings-note">
+        SOC Mode enables extra intelligence panels plus VirusTotal and urlscan enrichment.
+      </div>
+    </div>
+
+    <div class="panel">
+      <label for="domainInput" class="input-label">Domain, email, or URL</label>
+      <input
+        id="domainInput"
+        type="text"
+        placeholder="example.com or support@example.com"
+        autocomplete="off"
+        spellcheck="false"
+      />
+
+      <div class="button-row">
+        <button id="scanBtn" class="btn btn-primary" type="button">SCAN</button>
+        <button id="useTabBtn" class="btn btn-secondary" type="button">USE TAB</button>
+        <button id="clearBtn" class="btn btn-danger" type="button">CLEAR</button>
+      </div>
+
+      <div id="securityTipCard" class="security-tip-card">
+        <div class="security-tip-header">
+          <span class="security-tip-badge">Tip</span>
+          <span class="security-tip-title">Stay Safe Online</span>
+          <button id="newTipBtn" class="new-tip-btn" type="button">New Tip</button>
+        </div>
+        <div id="securityTipText" class="security-tip-text">
+          Loading tip...
+        </div>
+      </div>
+    </div>
+
+    <div class="panel results-panel">
+      <div id="emptyState" class="empty-state">
+        Waiting for scan...
+      </div>
+
+      <div id="resultWrap" class="hidden">
+        <div class="risk-row">
+          <div id="riskBadge" class="risk-badge risk-low">LOW</div>
+          <div id="riskScore" class="risk-score">0 / 100</div>
+        </div>
+
+        <div class="result-block">
+          <div class="block-label">Spaced View</div>
+          <div id="spacedView" class="mono block-value">-</div>
+        </div>
+
+        <div class="result-block">
+          <div class="block-label">Primary Findings</div>
+          <div id="primaryFindings" class="findings-list"></div>
+        </div>
+
+        <button id="toggleIntelBtn" class="intel-toggle hidden" type="button">
+          More Intel ▼
+        </button>
+
+        <div id="intelPanel" class="intel-panel hidden">
+          <div class="intel-grid">
+            <div class="intel-item">
+              <div class="intel-label">Domain</div>
+              <div id="intelDomain" class="intel-value mono">-</div>
+            </div>
+
+            <div class="intel-item">
+              <div class="intel-label">ASCII Only</div>
+              <div id="intelAscii" class="intel-value">-</div>
+            </div>
+
+            <div class="intel-item">
+              <div class="intel-label">Punycode</div>
+              <div id="intelPunycode" class="intel-value mono">-</div>
+            </div>
+
+            <div class="intel-item">
+              <div class="intel-label">Pattern Hits</div>
+              <div id="intelPatterns" class="intel-value mono">-</div>
+            </div>
+
+            <div class="intel-item">
+              <div class="intel-label">Keyword Hits</div>
+              <div id="intelKeywords" class="intel-value mono">-</div>
+            </div>
+
+            <div class="intel-item">
+              <div class="intel-label">Brand Hits</div>
+              <div id="intelBrands" class="intel-value mono">-</div>
+            </div>
+
+            <div class="intel-item">
+              <div class="intel-label">Input Type</div>
+              <div id="intelInputType" class="intel-value">-</div>
+            </div>
+
+            <div class="intel-item">
+              <div class="intel-label">Original Input</div>
+              <div id="intelOriginal" class="intel-value mono">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="socPanel" class="panel hidden">
+      <div class="soc-header">SOC MODE</div>
+
+      <div class="soc-grid">
+        <div class="soc-card">
+          <div class="soc-card-title">Detection Summary</div>
+          <div id="socSummary" class="soc-card-body">No scan yet.</div>
+        </div>
+
+        <div class="soc-card">
+          <div class="soc-card-title">Threat Context</div>
+          <div id="socContext" class="soc-card-body">Awaiting scan.</div>
+        </div>
+      </div>
+
+      <div class="soc-card vt-card">
+        <div class="soc-card-title">VirusTotal</div>
+        <div id="vtStatus" class="soc-card-body">SOC Mode is off.</div>
+      </div>
+
+      <div class="soc-card">
+        <div class="soc-card-title">urlscan.io</div>
+        <div id="urlscanStatus" class="soc-card-body">SOC Mode is off.</div>
+      </div>
+
+      <div class="soc-card screenshot-card">
+        <div class="soc-card-title">urlscan Screenshot</div>
+        <div class="screenshot-container">
+          <div id="urlscanScreenshotPlaceholder">No remote screenshot yet.</div>
+          <img id="urlscanScreenshotImage" class="hidden" alt="urlscan screenshot preview" />
+        </div>
+      </div>
+    </div>
+
+    <script src="popup.js"></script>
+  </div>
+</body>
+</html>

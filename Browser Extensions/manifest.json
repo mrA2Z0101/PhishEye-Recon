@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "PhishEye Recon",
+  "version": "1.0.0",
+  "description": "Manual homograph and suspicious domain inspector.",
+  "permissions": ["activeTab", "tabs", "storage"],
+  "host_permissions": [
+    "https://urlscan.io/*",
+    "https://www.virustotal.com/*"
+  ],
+  "action": {
+    "default_title": "PhishEye Recon",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
+}
